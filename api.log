@@ -1,0 +1,48 @@
+INFO:     Started server process [1927]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:57738 - "POST /api/v1/auth/signup HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57742 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57758 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57764 - "GET /api/v1/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57746 - "GET /api/v1/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57772 - "POST /api/v1/resumes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57774 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57780 - "GET /api/v1/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57790 - "GET /api/v1/resumes/f11dba8b-b051-413f-b8ae-352f91be0eda HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57798 - "PATCH /api/v1/suggestions/9f4664e5-e268-4e37-bde0-f91c583ad207 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49586 - "GET /api/v1/resumes/f11dba8b-b051-413f-b8ae-352f91be0eda/export HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49592 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49598 - "GET /api/v1/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49602 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49606 - "GET /api/v1/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49612 - "GET /api/v1/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49624 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49636 - "GET /api/v1/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49618 - "POST /api/v1/interviews HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49642 - "GET /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49646 - "POST /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49648 - "POST /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49662 - "POST /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49668 - "POST /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54034 - "POST /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54036 - "POST /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54050 - "POST /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54064 - "POST /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59670 - "POST /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59676 - "POST /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59688 - "POST /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9/finish HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59694 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59698 - "GET /api/v1/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59712 - "GET /api/v1/interviews/2bed0dde-425b-4e47-8dbc-1a4cc4d7fee9/report HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59716 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59738 - "GET /api/v1/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59746 - "GET /api/v1/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59754 - "GET /api/v1/dashboard HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59722 - "GET /api/v1/dashboard HTTP/1.1" 200 OK
+WARNING:prepath.email:DEV MODE email to e2e.1798477273768@example.com | Your PrepPath reset code | Your PrepPath password reset code is 733222. It expires in 10 minutes.  If you did not request this, you can ignore this email.
+INFO:     127.0.0.1:59562 - "POST /api/v1/auth/forgot HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59570 - "POST /api/v1/auth/reset HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59574 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     Shutting down

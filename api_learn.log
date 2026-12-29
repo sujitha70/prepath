@@ -1,0 +1,21 @@
+INFO:     Started server process [3192]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8002 (Press CTRL+C to quit)
+INFO:     127.0.0.1:45500 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/auth/signup HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/resumes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/interviews HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/interviews/c9646315-4084-4c9d-9e69-dc327f5a72cd/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/interviews/c9646315-4084-4c9d-9e69-dc327f5a72cd/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/interviews/c9646315-4084-4c9d-9e69-dc327f5a72cd/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/interviews/c9646315-4084-4c9d-9e69-dc327f5a72cd/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/interviews/c9646315-4084-4c9d-9e69-dc327f5a72cd/finish HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/interviews HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/interviews/f720bf10-8b03-456d-b799-a7f77472580a/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/interviews/f720bf10-8b03-456d-b799-a7f77472580a/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/interviews/f720bf10-8b03-456d-b799-a7f77472580a/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/interviews/f720bf10-8b03-456d-b799-a7f77472580a/answers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "POST /api/v1/interviews/f720bf10-8b03-456d-b799-a7f77472580a/finish HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45500 - "GET /api/v1/dashboard HTTP/1.1" 200 OK
+INFO:     Shutting down

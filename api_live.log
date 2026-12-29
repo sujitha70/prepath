@@ -1,0 +1,37 @@
+INFO:     Started server process [3155]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8001 (Press CTRL+C to quit)
+INFO:     127.0.0.1:35724 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35740 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35740 - "POST /api/v1/auth/signup HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:35740 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:httpx:HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent "HTTP/1.1 503 Service Unavailable"
+WARNING:prepath.llm:gemini gemini-3.5-flash-lite error 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+
+INFO:httpx:HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent "HTTP/1.1 503 Service Unavailable"
+WARNING:prepath.llm:gemini gemini-3.8-flash error 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+
+WARNING:prepath.llm:gemini gemini-flash-latest call failed: The read operation timed out
+INFO:httpx:HTTP Request: POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent "HTTP/1.1 503 Service Unavailable"
+WARNING:prepath.llm:gemini gemini-3.5-flash-lite error 503: {
+  "error": {
+    "code": 503,
+    "message": "This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.",
+    "status": "UNAVAILABLE"
+  }
+}
+
+WARNING:prepath.llm:gemini gemini-3.8-flash call failed: The read operation timed out

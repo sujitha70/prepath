@@ -1,0 +1,12 @@
+node_modules/
+.venv/
+.next/
+__pycache__/
+*.pyc
+data/
+*.db
+secrets/
+.env
+.env.*
+shots/
+.DS_Store
