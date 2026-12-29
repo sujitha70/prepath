@@ -213,6 +213,25 @@ def new_id() -> str:
     return str(uuid.uuid4())
 
 
+# Columns added after the first deploy. ALTER is a no-op when they already exist.
+EXTRA_COLUMNS = {
+    "jobs": [("remote", "INTEGER"), ("description", "TEXT"), ("posted_at", "TEXT"), ("fetched_at", "TEXT"), ("job_type", "TEXT")],
+}
+
+
+def migrate(conn) -> None:
+    for table, columns in EXTRA_COLUMNS.items():
+        for name, kind in columns:
+            try:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {kind}")
+            except Exception:
+                pass
+    try:
+        conn.commit()
+    except Exception:
+        pass
+
+
 USE_POSTGRES = config.DATABASE_URL.startswith("postgres")
 
 
@@ -224,6 +243,11 @@ class PgConnection:
 
     def execute(self, sql: str, params=()):
         return self._conn.execute(sql.replace("?", "%s"), params)
+
+    def executemany(self, sql: str, seq):
+        # psycopg3 puts executemany on the cursor, not the connection.
+        with self._conn.cursor() as cur:
+            cur.executemany(sql.replace("?", "%s"), seq)
 
     def executescript(self, script: str) -> None:
         for statement in script.split(";"):
@@ -261,6 +285,7 @@ def init_db() -> None:
     try:
         conn.executescript(SCHEMA)
         conn.commit()
+        migrate(conn)
     finally:
         conn.close()
 

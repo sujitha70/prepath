@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { buttonClass } from "@/components/ui/button";
-import { StatusBadge } from "@/components/ui/badge";
 import { UploadDrop } from "@/components/landing/upload-drop";
 
 const STEPS = [
-  { n: "01", title: "Upload", body: "PDF or DOCX. PII is stripped before any model sees the text." },
+  { n: "01", title: "Upload", body: "PDF, DOCX, or a photo. PII is stripped before any model sees the text." },
   { n: "02", title: "Score & correct", body: "Claims extracted line by line, with a 0-100 score and fixes you accept one at a time." },
   { n: "03", title: "Mock interview", body: "Eight questions built from your own claims, with follow-ups where you go thin." },
   { n: "04", title: "Feedback", body: "Four-axis rubric, defense status per claim, and a stronger phrasing to practise." },
@@ -39,51 +38,43 @@ export default function Landing() {
 
             <div className="mt-8 surface-card p-6">
               <UploadDrop />
-              <p className="mt-2 text-[12px] text-muted-foreground">PDF or DOCX, up to 5 MB.</p>
+              <p className="mt-2 text-[12px] text-muted-foreground">PDF, DOCX, or a photo of the page. Up to 5 MB.</p>
             </div>
 
             <ul className="mt-6 grid gap-2 text-[13px] text-muted-foreground">
               <li className="flex items-center gap-2">
                 <Check size={14} strokeWidth={1.5} className="text-[var(--status-strong-text)]" />
-                Phone and email stripped before inference
+                No card. Three mock interviews a day on the free tier.
               </li>
               <li className="flex items-center gap-2">
                 <Check size={14} strokeWidth={1.5} className="text-[var(--status-strong-text)]" />
-                Suggestions only reword what you wrote, never invent a metric
+                Scores are practice guidance, never a hiring prediction.
               </li>
             </ul>
           </div>
 
           <div className="surface-card p-6">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Extracted claim</p>
-            <div className="mt-4 space-y-3 text-[13.5px] leading-relaxed">
-              <p className="font-[family-name:var(--font-heading)] text-[15px] font-semibold">Agent Orchestration System</p>
-              <p>
-                Built a LangGraph supervisor routing to search and math agents, cutting manual research time by{" "}
-                <span className="rounded-[3px] bg-muted px-1 underline decoration-[var(--ring)] decoration-2 underline-offset-4">
-                  40%
-                </span>
-                .
-              </p>
-              <div className="flex items-center gap-2">
-                <StatusBadge status="Shaky" confidence={0.84} />
-                <span className="text-[11.5px] text-muted-foreground">claim 3 of 24</span>
-              </div>
-              <div className="border-t border-border pt-3">
-                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Follow-up</p>
-                <p className="mt-1.5">
-                  &ldquo;You claim a 40% cut. What was the baseline, and how did you measure it across those agents?&rdquo;
-                </p>
-              </div>
-              <div className="border-t border-border pt-3">
-                <div className="flex items-baseline justify-between">
-                  <span className="text-[12px] text-muted-foreground">Depth</span>
-                  <span className="metric-value text-[12px]">2.1/5.0</span>
-                </div>
-                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                  <div className="h-full rounded-full bg-primary" style={{ width: "42%" }} />
-                </div>
-              </div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">What happens to your file</p>
+            <ul className="mt-4 space-y-3 text-[13.5px] leading-relaxed">
+              <li className="flex gap-2.5">
+                <span className="metric-value text-[12px] text-muted-foreground">01</span>
+                <span>Phone and email are stripped before any model reads the text.</span>
+              </li>
+              <li className="flex gap-2.5">
+                <span className="metric-value text-[12px] text-muted-foreground">02</span>
+                <span>Every line that makes a claim is pulled out and scored, not summarised away.</span>
+              </li>
+              <li className="flex gap-2.5">
+                <span className="metric-value text-[12px] text-muted-foreground">03</span>
+                <span>Corrections only reword what you wrote. Nothing is invented, no metric appears from nowhere.</span>
+              </li>
+              <li className="flex gap-2.5">
+                <span className="metric-value text-[12px] text-muted-foreground">04</span>
+                <span>Your resume stays private to your account and you can delete it from Settings at any time.</span>
+              </li>
+            </ul>
+            <div className="mt-5 border-t border-border pt-4 text-[12px] text-muted-foreground">
+              Photos and screenshots work too: the page is read with the vision model, then treated exactly like a PDF.
             </div>
           </div>
         </section>

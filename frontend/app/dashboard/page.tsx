@@ -9,6 +9,7 @@ import { StatusBadge, NeutralBadge } from "@/components/ui/badge";
 import { ScoreRing, Meter } from "@/components/ui/meter";
 import { buttonClass } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { ErrorNote } from "@/components/ui/error-note";
 import { cn } from "@/lib/utils";
 
 type Dash = {
@@ -34,12 +35,19 @@ export default function DashboardPage() {
   const [dash, setDash] = useState<Dash | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [nonce, setNonce] = useState(0);
+
   useEffect(() => {
+    let alive = true;
+    setError(null);
     api
       .get("/dashboard")
-      .then(setDash)
-      .catch(() => setError("Could not load your dashboard. Refresh to try again."));
-  }, []);
+      .then((res) => alive && setDash(res))
+      .catch(() => alive && setError("Could not load your dashboard."));
+    return () => {
+      alive = false;
+    };
+  }, [nonce]);
 
   const gradYear = user?.grad_year ? `Class of ${user.grad_year}` : "Class of 2028";
   const role = user?.target_role || "Set a target role";
@@ -57,7 +65,7 @@ export default function DashboardPage() {
         ) : null
       }
     >
-      {error && <p className="mb-4 text-[13px] text-[var(--status-risk-text)]">{error}</p>}
+      {error && <ErrorNote message={error} onRetry={() => setNonce((n) => n + 1)} />}
 
       {!dash ? (
         <div className="space-y-3">

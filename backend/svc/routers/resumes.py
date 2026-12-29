@@ -5,12 +5,12 @@ from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 
 from svc import config, db
 from svc.deps import api_error, current_user
-from svc.ml import export, fallback, llm, parsing
+from svc.ml import export, fallback, llm, parsing, vision
 from svc.schemas import SuggestionPatch
 
 router = APIRouter(tags=["resumes"])
 
-ALLOWED_EXT = (".pdf", ".docx")
+ALLOWED_EXT = (".pdf", ".docx") + vision.IMAGE_EXT
 
 
 def _load_resume(conn, resume_id: str, user_id: str) -> dict:
@@ -49,6 +49,7 @@ def resume_payload(conn, resume: dict) -> dict:
 @router.post("/resumes")
 async def upload_resume(
     file: UploadFile = File(...),
+    extra: list[UploadFile] = File(default=[]),
     target_role: str = Form(""),
     consent: str = Form("false"),
     user: dict = Depends(current_user),
@@ -57,18 +58,50 @@ async def upload_resume(
         raise api_error(422, "consent_required", "Tick the consent box before uploading your resume.")
     name = file.filename or "resume.pdf"
     if not name.lower().endswith(ALLOWED_EXT):
-        raise api_error(422, "unsupported_type", "Upload a PDF or DOCX file.")
+        raise api_error(422, "unsupported_type", "Upload a PDF, DOCX, JPG, PNG or HEIC file.")
     data = await file.read()
     if len(data) > config.MAX_UPLOAD_BYTES:
-        raise api_error(413, "file_too_large", "Resume must be 5 MB or smaller.")
+        raise api_error(413, "file_too_large", "Each file must be 5 MB or smaller.")
     if not data:
         raise api_error(422, "empty_file", "That file is empty.")
-    try:
-        raw_text = parsing.extract_text(data, name)
-    except Exception as exc:
-        raise api_error(422, "parse_failed", f"Could not read that file: {exc}")
-    if len(raw_text) < 120:
-        raise api_error(422, "scanned_pdf", "That PDF looks scanned or has almost no text. Export a text-based PDF and try again.")
+
+    pages = [f for f in [file, *extra] if (f.filename or "").strip()]
+    images = [f for f in pages if vision.is_image(f.filename or "")]
+    vision_engine = None
+
+    if images:
+        # Photos and screenshots: the only honest path is the vision model. If it
+        # cannot run we refuse the upload instead of scoring text we never read.
+        texts = []
+        for index, page in enumerate(images):
+            blob = data if index == 0 else await page.read()
+            if len(blob) > config.MAX_UPLOAD_BYTES:
+                raise api_error(413, "file_too_large", "Each image must be 5 MB or smaller.")
+            result, engine, degraded = vision.extract(blob, page.filename or "resume.jpg")
+            if degraded:
+                raise api_error(
+                    503,
+                    "vision_unavailable",
+                    f"{result.get('reason', 'Photo reading is unavailable right now.')} Upload a PDF or DOCX, or try the photo again in a few minutes.",
+                )
+            if not result.get("is_resume"):
+                raise api_error(422, "not_a_resume", "That image does not look like a resume. Upload the resume page itself, or a PDF.")
+            if result.get("legible") == "unreadable":
+                raise api_error(422, "unreadable_image", "That image is too blurry or too dark to read. Retake it in good light, straight on, with the whole page in frame.")
+            texts.append(result["text"])
+            vision_engine = engine
+        raw_text = "\n\n".join(t for t in texts if t)
+        if len(pages) > 1:
+            name = f"{len(images)} resume images"
+        if len(raw_text) < 120:
+            raise api_error(422, "unreadable_image", "Almost no text came out of that image. Retake it closer, in good light, with the whole page in frame.")
+    else:
+        try:
+            raw_text = parsing.extract_text(data, name)
+        except Exception as exc:
+            raise api_error(422, "parse_failed", f"Could not read that file: {exc}")
+        if len(raw_text) < 120:
+            raise api_error(422, "scanned_pdf", "That PDF looks scanned or has almost no text. Export a text-based PDF, or upload a photo of the page instead.")
 
     redacted, pii_counts = parsing.redact_pii(raw_text)
     sections = parsing.parse_sections(redacted)
@@ -98,6 +131,8 @@ async def upload_resume(
             "pii": pii_counts,
             "target_role": role,
             "suggestion_engine": sug_engine,
+            "source": "image" if images else "document",
+            "vision_engine": vision_engine,
         }
         conn.execute(
             "INSERT INTO resumes (id, user_id, file_path, file_name, raw_text, redacted_text, parsed_json, score, subscores_json, version, parent_id, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",

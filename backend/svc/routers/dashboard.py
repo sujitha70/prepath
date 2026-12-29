@@ -60,6 +60,8 @@ def dashboard(user: dict = Depends(current_user)):
             next_step = {"kind": "interview", "title": "Take your first mock interview", "body": f"Defend your strongest claims ({len(claims)} extracted, 8 questions, about 15 minutes).", "cta": "Start AI mock interview", "href": f"/interview/new?resume={resume['id']}"}
         elif interview["status"] == "in_progress":
             next_step = {"kind": "continue", "title": "Finish your mock interview", "body": f"You answered {answered} of the questions in session #{interview['id'][:4]}.", "cta": "Continue interview", "href": f"/interview/{interview['id']}"}
+        elif quiz_avg is None:
+            next_step = {"kind": "quiz", "title": "Take your first topic quiz", "body": f"Your weakest claims are ready: {len(shaky)} shaky and {len(risky)} at risk. Five questions, instant explanations.", "cta": "Start a quiz", "href": "/practice"}
         elif interviews_left == 0:
             next_step = {"kind": "limit", "title": f"You have used all {config.DAILY_INTERVIEW_LIMIT} mock interviews today", "body": "Interviews reset at midnight UTC. Until then, close the loop on a weak claim with practice.", "cta": "Open practice", "href": "/practice"}
         else:

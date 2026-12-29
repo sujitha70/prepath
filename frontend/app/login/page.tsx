@@ -55,10 +55,12 @@ export default function LoginPage() {
   }
 
   const [returningToStart, setReturningToStart] = useState(false);
+  const [uploadReason, setUploadReason] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     setReturningToStart(params.get("next") === "/start");
+    setUploadReason(params.get("reason") === "upload");
     if (params.get("mode") === "forgot") setMode("forgot");
   }, []);
 
@@ -75,7 +77,9 @@ export default function LoginPage() {
           <h1 className="font-editorial text-[26px] leading-tight">{heading}</h1>
           {returningToStart && (
             <p className="mt-2 rounded-[8px] border border-dashed border-border px-3 py-2 text-[12.5px] text-muted-foreground">
-              The resume you picked is still here. Sign in and it will be waiting on the upload page.
+              {uploadReason
+                ? "Sign in so your resume and scores stay on your account. You will land on the upload page next."
+                : "The resume you picked is still here. Sign in and it will be waiting on the upload page."}
             </p>
           )}
           <p className="mt-1.5 text-[13px] text-muted-foreground">

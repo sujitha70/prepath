@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from svc import config, db, emailer
 from svc.ml import llm
-from svc.routers import admin, auth, dashboard, interviews, resumes
+from svc.routers import admin, auth, dashboard, interviews, jobs, practice, resumes
 
 logging.basicConfig(level=logging.INFO)
 
@@ -76,4 +76,6 @@ app.include_router(auth.me_router, prefix="/api/v1")
 app.include_router(resumes.router, prefix="/api/v1")
 app.include_router(interviews.router, prefix="/api/v1")
 app.include_router(dashboard.router, prefix="/api/v1")
+app.include_router(practice.router, prefix="/api/v1")
+app.include_router(jobs.router, prefix="/api/v1")
 app.include_router(admin.router, prefix="/api/v1")

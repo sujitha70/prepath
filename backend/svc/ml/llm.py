@@ -98,6 +98,41 @@ def _call_gemini_model(model_name: str, prompt: str, max_tokens: int) -> dict | 
         return None
 
 
+def _call_gemini_vision(image_b64: str, mime: str, prompt: str, max_tokens: int = 2400) -> dict | None:
+    """Same provider, same JSON contract, but with an inline image part."""
+    if not config.GEMINI_API_KEY or not provider_healthy():
+        return None
+    overloaded = 0
+    for model in [config.GEMINI_MODEL, *config.GEMINI_MODEL_FALLBACKS]:
+        url = GEMINI_URL.format(model=model)
+        body = {
+            "systemInstruction": {"parts": [{"text": SAFETY_PREAMBLE}]},
+            "contents": [{
+                "role": "user",
+                "parts": [{"text": prompt}, {"inline_data": {"mime_type": mime, "data": image_b64}}],
+            }],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1, "maxOutputTokens": max_tokens},
+        }
+        try:
+            resp = httpx.post(url, headers={"x-goog-api-key": config.GEMINI_API_KEY}, json=body, timeout=min(config.LLM_TIMEOUT_SECONDS, 20.0))
+            if resp.status_code in (429, 503):
+                log.warning("gemini vision %s overloaded (%s)", model, resp.status_code)
+                overloaded += 1
+                continue
+            if resp.status_code >= 300:
+                log.warning("gemini vision %s error %s: %s", model, resp.status_code, resp.text[:200])
+                continue
+            data = resp.json()
+            text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
+            text = re.sub(r"^```(?:json)?|```$", "", text.strip(), flags=re.MULTILINE).strip()
+            return json.loads(text)
+        except Exception as exc:
+            log.warning("gemini vision %s call failed: %s", model, exc)
+    if overloaded:
+        _mark_provider_down("vision: all models overloaded")
+    return None
+
+
 def _clamp_score(value, low=0.0, high=5.0, default=0.0) -> float:
     try:
         return max(low, min(high, float(value)))

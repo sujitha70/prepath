@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { api, ApiFailure } from "@/lib/api";
 import { clearFile, peekFile } from "@/lib/pending-file";
+import { ACCEPT, MAX_BYTES, isImage, prepareFile } from "@/lib/image";
 import { cn } from "@/lib/utils";
 
 const PIPELINE = ["Redacting PII", "Extracting claims (NER)", "Computing baseline score"];
@@ -16,7 +17,8 @@ const PIPELINE = ["Redacting PII", "Extracting claims (NER)", "Computing baselin
 export default function StartPage() {
   const router = useRouter();
   const { user, loading } = useSession();
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const file = files[0] ?? null;
   const [targetRole, setTargetRole] = useState("");
   const [consent, setConsent] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -31,7 +33,7 @@ export default function StartPage() {
     let alive = true;
     peekFile().then((pending) => {
       if (!alive || !pending) return;
-      setFile((current) => current ?? pending);
+      setFiles((current) => (current.length ? current : [pending]));
       setRecovered(true);
     });
     return () => {
@@ -52,9 +54,16 @@ export default function StartPage() {
   const onDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setDragging(false);
-    const dropped = e.dataTransfer.files?.[0];
-    if (dropped) setFile(dropped);
+    const dropped = Array.from(e.dataTransfer.files ?? []);
+    if (dropped.length) chooseFiles(dropped);
   }, []);
+
+  async function chooseFiles(incoming: File[]) {
+    setError(null);
+    const prepared: File[] = [];
+    for (const item of incoming.slice(0, 6)) prepared.push(await prepareFile(item));
+    setFiles(prepared);
+  }
 
   async function upload(e: React.FormEvent) {
     e.preventDefault();
@@ -64,13 +73,15 @@ export default function StartPage() {
     }
     // Check before sending: an oversized body comes back as a bare 413, which used
     // to reach the page as "Request failed."
-    const lower = file.name.toLowerCase();
-    if (!lower.endsWith(".pdf") && !lower.endsWith(".docx")) {
-      setError("That is not a PDF or DOCX. Choose one of those.");
+    const okTypes = /\.(pdf|docx|jpe?g|png|webp|heic|heif)$/i;
+    const bad = files.find((f) => !okTypes.test(f.name));
+    if (bad) {
+      setError(`${bad.name} is not a supported file. Use PDF, DOCX, JPG, PNG or HEIC.`);
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setError(`That file is ${(file.size / (1024 * 1024)).toFixed(1)} MB. The limit is 5 MB, so compress it or export a smaller PDF.`);
+    const big = files.find((f) => f.size > MAX_BYTES);
+    if (big) {
+      setError(`${big.name} is ${(big.size / (1024 * 1024)).toFixed(1)} MB. The limit is 5 MB per file.`);
       return;
     }
     setError(null);
@@ -78,6 +89,7 @@ export default function StartPage() {
     setStage(0);
     const form = new FormData();
     form.append("file", file);
+    for (const extra of files.slice(1)) form.append("extra", extra);
     form.append("target_role", targetRole);
     form.append("consent", String(consent));
     try {
@@ -126,11 +138,22 @@ export default function StartPage() {
             )}
           >
             <FileUp size={22} strokeWidth={1.5} className="text-muted-foreground" />
-            <p className="mt-3 text-[14px] font-medium">{file ? file.name : "Drop your resume here"}</p>
-            <p className="mt-1 text-[12.5px] text-muted-foreground">
-              {file ? `${(file.size / 1024).toFixed(0)} KB selected` : "PDF or DOCX, up to 5 MB. Text-based PDFs only."}
+            <p className="mt-3 text-[14px] font-medium">
+              {file ? (files.length > 1 ? `${files.length} pages: ${file.name} +${files.length - 1}` : file.name) : "Drop your resume here"}
             </p>
-            <input ref={inputRef} type="file" accept=".pdf,.docx" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <p className="mt-1 text-[12.5px] text-muted-foreground">
+              {file
+                ? `${(file.size / 1024).toFixed(0)} KB${files.length > 1 ? " (first page)" : ""}${isImage(file) ? " · read with the vision model" : ""}`
+                : "PDF, DOCX, or a photo/screenshot (JPG, PNG, HEIC). Up to 5 MB per file, 6 pages."}
+            </p>
+            <input
+              ref={inputRef}
+              type="file"
+              accept={ACCEPT}
+              multiple
+              className="hidden"
+              onChange={(e) => chooseFiles(Array.from(e.target.files ?? []))}
+            />
           </div>
 
           <div className="mt-6">

@@ -11,6 +11,7 @@ import { StatusBadge, NeutralBadge } from "@/components/ui/badge";
 import { Meter } from "@/components/ui/meter";
 import { Button, buttonClass } from "@/components/ui/button";
 import { api, ApiFailure } from "@/lib/api";
+import { ErrorNote } from "@/components/ui/error-note";
 import { cn } from "@/lib/utils";
 
 type Claim = { id: string; text: string; entity_type: string; section: string; defense_status: string; confidence_score: number };
@@ -43,12 +44,19 @@ export default function ResumePage() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
 
+  const [nonce, setNonce] = useState(0);
+
   useEffect(() => {
+    let alive = true;
+    setError(null);
     api
       .get(`/resumes/${params.id}`)
-      .then(setData)
-      .catch((err) => setError(err instanceof ApiFailure ? err.message : "Could not load that resume."));
-  }, [params.id]);
+      .then((res) => alive && setData(res))
+      .catch((err) => alive && setError(err instanceof ApiFailure ? err.message : "Could not load that resume."));
+    return () => {
+      alive = false;
+    };
+  }, [params.id, nonce]);
 
   async function downloadPdf() {
     if (!data) return;
@@ -103,7 +111,7 @@ export default function ResumePage() {
         <StepProgress current={2} />
       </div>
 
-      {error && <p className="mb-4 text-[13px] text-[var(--status-risk-text)]">{error}</p>}
+      {error && <ErrorNote message={error} onRetry={() => setNonce((n) => n + 1)} />}
 
       {!data ? (
         <div className="h-[220px] animate-pulse rounded-[10px] border border-border bg-muted/60" />

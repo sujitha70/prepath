@@ -11,6 +11,7 @@ import { StatusBadge, NeutralBadge } from "@/components/ui/badge";
 import { AxisBar } from "@/components/ui/meter";
 import { buttonClass } from "@/components/ui/button";
 import { api, ApiFailure } from "@/lib/api";
+import { ErrorNote } from "@/components/ui/error-note";
 
 type Item = {
   question: { id: string; text: string; topic: string; kind: string; order_no: number };
@@ -51,12 +52,19 @@ export default function ReportPage() {
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [nonce, setNonce] = useState(0);
+
   useEffect(() => {
+    let alive = true;
+    setError(null);
     api
       .get(`/interviews/${params.id}/report`)
-      .then(setReport)
-      .catch((err) => setError(err instanceof ApiFailure ? err.message : "Could not load that report."));
-  }, [params.id]);
+      .then((res) => alive && setReport(res))
+      .catch((err) => alive && setError(err instanceof ApiFailure ? err.message : "Could not load that report."));
+    return () => {
+      alive = false;
+    };
+  }, [params.id, nonce]);
 
   const answered = report?.items.filter((i) => i.answer) ?? [];
 
@@ -70,7 +78,7 @@ export default function ReportPage() {
         <StepProgress current={4} />
       </div>
 
-      {error && <p className="mb-4 text-[13px] text-[var(--status-risk-text)]">{error}</p>}
+      {error && <ErrorNote message={error} onRetry={() => setNonce((n) => n + 1)} />}
 
       {!report ? (
         <div className="h-[220px] animate-pulse rounded-[10px] border border-border bg-muted/60" />
@@ -100,8 +108,16 @@ export default function ReportPage() {
             <Card>
               <CardLabel>Next actions</CardLabel>
               <ul className="mt-2 space-y-1.5 text-[12.5px]">
-                <li className="text-muted-foreground">Quizzes — Phase 2</li>
-                <li className="text-muted-foreground">Weekly roadmap — Phase 2</li>
+                <li>
+                  <Link href="/practice" className="text-[var(--accent)] hover:underline">
+                    Quiz your weakest topics
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/roadmap" className="text-[var(--accent)] hover:underline">
+                    This week&apos;s roadmap
+                  </Link>
+                </li>
                 <li>
                   <Link href={`/interview/new?resume=${report.interview.id}`} className="text-[var(--accent)] hover:underline">
                     Retry a session

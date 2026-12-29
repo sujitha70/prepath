@@ -41,3 +41,18 @@ class InterviewCreate(BaseModel):
 class AnswerCreate(BaseModel):
     question_id: str
     text: str = Field(min_length=1, max_length=12000)
+
+
+class QuizCreate(BaseModel):
+    topic: str | None = Field(default=None, max_length=60)
+    type: str = "topic"
+    count: int | None = Field(default=None, ge=3, le=12)
+
+
+class QuizAnswer(BaseModel):
+    item_id: str
+    choice: int | None = None
+
+
+class QuizAttemptCreate(BaseModel):
+    answers: list[QuizAnswer] = Field(default_factory=list)
