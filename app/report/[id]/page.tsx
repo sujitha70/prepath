@@ -14,11 +14,13 @@ import { api, ApiFailure } from "@/lib/api";
 import { ErrorNote } from "@/components/ui/error-note";
 
 type Item = {
-  question: { id: string; text: string; topic: string; kind: string; order_no: number };
+  question: { id: string; text: string; topic: string; kind: string; order_no: number; source?: string | null };
   answer:
     | {
         id: string;
         text: string;
+        raw_text?: string | null;
+        normalized_json?: { applied?: boolean; detected?: boolean; engine?: string | null; degraded?: boolean } | null;
         rubric_scores_json: Record<string, number>;
         score: number;
         defense_status: string;
@@ -159,6 +161,14 @@ export default function ReportPage() {
                       <div>
                         <p className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">Your answer</p>
                         <p className="mt-1 text-muted-foreground">“{answer.text}”</p>
+                        {answer.raw_text && answer.raw_text !== answer.text && (
+                          <details className="mt-1.5">
+                            <summary className="cursor-pointer text-[11px] text-[var(--accent)]">
+                              Show what you actually said (Tenglish)
+                            </summary>
+                            <p className="mt-1 rounded-[8px] bg-muted/60 px-2.5 py-2 text-[12px] text-muted-foreground">“{answer.raw_text}”</p>
+                          </details>
+                        )}
                       </div>
                       {answer.feedback_json?.reasoning && (
                         <div>

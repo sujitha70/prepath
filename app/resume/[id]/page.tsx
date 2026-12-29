@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Download, Loader2 } from "lucide-react";
+import { RepoPicker } from "@/components/interview/repo-picker";
 import { AppShell } from "@/components/layout/app-shell";
 import { StepProgress } from "@/components/ui/steps";
 import { Card, CardLabel } from "@/components/ui/card";
@@ -39,6 +40,7 @@ type Payload = {
 };
 
 export default function ResumePage() {
+  const [repo, setRepo] = useState<any>(null);
   const params = useParams<{ id: string }>();
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -142,10 +144,19 @@ export default function ResumePage() {
                   <Download size={15} strokeWidth={1.5} />
                   Download updated PDF
                 </Button>
-                <Link href={`/interview/new?resume=${data.resume.id}`} className={buttonClass("primary")}>
+                <Link
+                  href={`/interview/new?resume=${data.resume.id}${repo ? `&repo=${repo.id}` : ""}`}
+                  className={buttonClass("primary")}
+                >
                   Next: Start mock interview
                   <ArrowRight size={15} strokeWidth={1.5} />
                 </Link>
+              </div>
+            </div>
+            <div className="mt-4 border-t border-border pt-3">
+              <p className="text-[10.5px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Interview on a project (optional)</p>
+              <div className="mt-2">
+                <RepoPicker value={repo} onChange={setRepo} />
               </div>
             </div>
             <p className="mt-4 border-t border-border pt-3 text-[12.5px] leading-relaxed text-muted-foreground">{data.resume.summary}</p>

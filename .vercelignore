@@ -1,5 +1,5 @@
-node_modules
-.next
-e2e.mjs
-debug-mobile.mjs
-diag2.mjs
+.venv
+data
+__pycache__
+*.db
+secrets

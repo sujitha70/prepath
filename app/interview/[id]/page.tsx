@@ -40,6 +40,8 @@ export default function InterviewPage() {
   const [seconds, setSeconds] = useState(0);
   const [finishing, setFinishing] = useState(false);
   const [voiceMode, setVoiceMode] = useState(false);
+  const [tenglish, setTenglish] = useState(false);
+  const [conversion, setConversion] = useState<string | null>(null);
   const [interim, setInterim] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -99,8 +101,16 @@ export default function InterviewPage() {
     setBusy(true);
     setError(null);
     try {
-      const res = await api.post(`/interviews/${params.id}/answers`, { question_id: question.id, text: answer });
+      const res = await api.post(`/interviews/${params.id}/answers`, { question_id: question.id, text: answer, tenglish });
       setLastEval(res.evaluation);
+      const converted = res.tenglish;
+      if (converted?.applied) {
+        setConversion("Converted to professional English before scoring. Your original words stay in the report.");
+      } else if (converted?.detected && converted?.degraded) {
+        setConversion("Tenglish detected, but conversion is unavailable right now, so this answer was scored exactly as you wrote it.");
+      } else {
+        setConversion(null);
+      }
       setInterview(res.interview);
       if (typeof window !== "undefined") window.localStorage.removeItem(`pp-draft-${question.id}`);
       if (res.question) {
@@ -117,7 +127,7 @@ export default function InterviewPage() {
     } finally {
       setBusy(false);
     }
-  }, [answer, busy, params.id, question, router]);
+  }, [answer, busy, params.id, question, router, tenglish]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -243,6 +253,18 @@ export default function InterviewPage() {
                 className="mt-5"
               />
 
+              {tenglish && (
+                <p className="mt-2 text-[11.5px] leading-relaxed text-muted-foreground">
+                  Answer in Telugu-English (Tenglish). It is rewritten as professional English before scoring, and the report keeps your
+                  original wording next to it.
+                </p>
+              )}
+              {conversion && (
+                <p className="mt-2 rounded-[8px] border border-border bg-muted/50 px-3 py-2 text-[11.5px] leading-relaxed text-muted-foreground">
+                  {conversion}
+                </p>
+              )}
+
               <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <button
@@ -252,6 +274,19 @@ export default function InterviewPage() {
                   >
                     <Mic size={13} strokeWidth={1.5} />
                     {voiceMode ? "Editing transcript" : "Answer by voice"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTenglish((on) => !on)}
+                    aria-pressed={tenglish}
+                    className={
+                      tenglish
+                        ? "inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--accent)] bg-[var(--accent)]/10 px-3 py-1.5 text-[12.5px] font-medium text-[var(--accent)]"
+                        : "inline-flex items-center gap-1.5 rounded-[10px] border border-border px-3 py-1.5 text-[12.5px] text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }
+                    title="Answer in Telugu-English. PrepPath converts it to professional English before scoring and keeps your original in the report."
+                  >
+                    Tenglish
                   </button>
                   <span className="metric-value text-[11.5px] text-muted-foreground">{words} words</span>
                   <span className="hidden text-[11.5px] text-muted-foreground sm:inline">Cmd/Ctrl + Enter</span>

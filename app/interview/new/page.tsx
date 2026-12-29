@@ -29,7 +29,8 @@ function Starter() {
           router.replace("/start");
           return;
         }
-        const res = await api.post("/interviews", { resume_id: resumeId });
+        const repoId = params.get("repo");
+        const res = await api.post("/interviews", { resume_id: resumeId, repo_id: repoId || undefined });
         router.replace(`/interview/${res.interview.id}`);
       } catch (err) {
         setError(err instanceof ApiFailure ? err.message : "Could not start the interview.");
