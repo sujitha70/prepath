@@ -171,15 +171,15 @@ export function VoiceMode({
       </div>
 
       {/* Two equal panels inside one card: interviewer left, camera right. */}
-      <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[0.85fr_1fr]">
         <div className="relative overflow-hidden rounded-[10px] border border-border bg-[var(--muted)]">
           {/* Interviewer portrait. A still image plus the speaking cue: no lip-sync or face analysis. */}
           <div className="relative aspect-[4/3] h-full w-full overflow-hidden bg-[var(--muted)]">
             <img
-              src="/interviewer.jpg"
+              src="/interviewer2.jpg"
               alt="PrepPath AI interviewer"
-              width={700}
-              height={526}
+              width={704}
+              height={528}
               className={cn(
                 "h-full w-full object-cover object-center transition-transform duration-500",
                 speaking && "scale-[1.02]",
