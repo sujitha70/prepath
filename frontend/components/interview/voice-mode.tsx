@@ -176,10 +176,10 @@ export function VoiceMode({
           {/* Interviewer portrait. A still image plus the speaking cue: no lip-sync or face analysis. */}
           <div className="relative aspect-[4/3] h-full w-full overflow-hidden bg-[var(--muted)]">
             <img
-              src="/interviewer2.jpg"
+              src="/interviewer-avatar.jpg"
               alt="PrepPath AI interviewer"
-              width={704}
-              height={528}
+              width={1365}
+              height={1024}
               className={cn(
                 "h-full w-full object-cover object-center transition-transform duration-500",
                 speaking && "scale-[1.02]",
